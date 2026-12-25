@@ -2,6 +2,10 @@
 
 **The Austin Benefits Navigator.** A free, private, bilingual web app for people in Austin and Travis County. It doesn't just list what help exists. It tells you what to do first.
 
+**[Try the live app](https://next-steps-atx.vercel.app/)** | [Run it yourself](#run-it-yourself) | [Adapt it for your city](#adapt-it-for-your-city)
+
+<img width="1485" height="923" alt="image" src="https://github.com/user-attachments/assets/e2e1f26e-d801-4962-bdc7-16aac542d7a6" />
+
 Built for the Congressional App Challenge, Texas 37th District.
 
 ## Why I built this
@@ -143,28 +147,63 @@ src/
 
 ## Run it yourself
 
-You'll need Node 22.14 or newer.
+You'll need [Git](https://git-scm.com/downloads) and [Node.js](https://nodejs.org/) 22.14 or newer, which comes with npm. Run `node -v` to check your version. You don't need any accounts, API keys, or a `.env` file.
 
 ```bash
 git clone https://github.com/AdyaS2010/next-steps-atx.git
 cd next-steps-atx
 npm install
-npm run dev          # http://localhost:5173
+npm run dev
 ```
 
-Everything else:
+Open <http://localhost:5173> and you should see the home page. If that port is busy, Vite picks another one and prints the address in your terminal. Changes you save show up right away, and `Ctrl + C` stops the server.
+
+To check your copy the way I check mine:
 
 ```bash
 npm test             # 380 unit tests
 npm run lint
 npm run build        # production build in dist/
-npm run preview      # preview the production build
-npm run serve        # standalone Node server (build first)
-npm run test:smoke   # browser scenarios; needs a preview on 127.0.0.1:4173
-npm run audit:resources -- --as-of=2026-10-24
+npm run preview      # serves that build at http://localhost:4173
 ```
 
-That last one checks every catalog entry for a source, a review date, a service area and next steps, and flags anything older than 90 days. Add `--links` and it will also check that the official URLs still resolve. A working link doesn't prove a program's rules or funding are unchanged, so that part still takes a person.
+### Browser tests
+
+These run against the production build, so you need two terminals. Start the preview in the first one:
+
+```bash
+npm run build
+npm run preview -- --host 127.0.0.1
+```
+
+Then run the tests in the second:
+
+```bash
+npm run test:smoke
+```
+
+They use Microsoft Edge by default. To use Chrome, run `BENEFITS_BROWSER=chrome npm run test:smoke` on Mac or Linux. In PowerShell, run `$env:BENEFITS_BROWSER="chrome"` first, then `npm run test:smoke`.
+
+### Checking the catalog
+
+```bash
+npm run audit:resources
+```
+
+This checks every catalog entry for a source, a review date, a service area and next steps, and flags anything I haven't reviewed in 90 days. If it prints `REVIEW` lines, the app still works. It means those sources are due for another read. Run `npm run audit:resources -- --links` to also check that the official URLs still resolve. A working link doesn't prove a program's rules or funding are unchanged, so that part still takes a person.
+
+## Adapt it for your city
+
+Fork this repo, get it running with the steps above, then swap out the Austin parts:
+
+1. **Services:** replace the entries in `src/data/catalog-*.ts`. `programs.ts` combines those files into one list. Every entry needs an official source, a service area, and English and Spanish text.
+2. **Review date:** update `reviewedOn` in `src/data/catalog-shared.ts` and the matching date in `src/data/programs.test.ts`, but only after you've read the sources yourself.
+3. **Life situations:** edit `src/data/pathways.ts`. Legal deadlines and benefit rules change from state to state, so check every fact here.
+4. **Places and ZIP codes:** replace `src/data/places.ts`, `housing.ts` and `equity.ts`, plus the ZIP code coordinates in `src/lib/geo.ts`. `scripts/build-places.mjs` generates the three data files from Austin's datasets, so another city's data will need its own version.
+5. **County rules:** the residency checks in `src/lib/eligibility.ts` are written for Travis County.
+6. **Name, text and photo:** look in `index.html`, `vite.config.ts`, `src/lib/i18n.ts` and `public/`.
+
+Searching the project for `Austin` and `Travis` will turn up anything left over. Then run `npm test`. Some tests check Austin details on purpose, so expect to update those too.
 
 ## Deploying
 
@@ -212,6 +251,12 @@ It is not legal or immigration advice. The legal content is general information 
 Some location data is from 2018 and 2019. That's disclosed inside the app, but it's worth repeating here.
 
 And information goes stale. The catalog needs a review every few months, which is exactly why `npm run audit:resources` exists.
+
+## What I'd do next
+
+- Have a native speaker review the Spanish.
+- Reread every source on a regular schedule, so the review dates stay current.
+- Replace the 2018 and 2019 location data when newer versions are published.
 
 ## Contributing
 
